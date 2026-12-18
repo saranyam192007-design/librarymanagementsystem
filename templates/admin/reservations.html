@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Reservation Management - LIBRIX{% endblock %}
+{% block content %}
+<main class="container-fluid px-3 px-lg-4 py-4">
+  <h1 class="h3 mb-4">Reservation queues</h1>
+  {% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+  {% if reservations %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Queue time</th><th>Student</th><th>Book</th><th>Status</th><th>Expires</th><th>Actions</th></tr></thead><tbody>{% for row in reservations %}<tr><td>{{ row.queued_at.strftime('%d %b %Y %H:%M') }}</td><td>{{ row.student.name }}</td><td>{{ row.book.title }}</td><td>{{ row.status|title }}</td><td>{{ row.expires_at.strftime('%d %b %Y') if row.expires_at else '-' }}</td><td>{% if row.status == 'pending' %}<form class="d-inline" method="post" action="{{ url_for('admin.process_reservation', reservation_id=row.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-success">Process</button></form>{% endif %}{% if row.status in ['pending','available'] %}<form class="d-inline" method="post" action="{{ url_for('admin.cancel_reservation', reservation_id=row.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<section class="card shadow-sm"><div class="card-body text-secondary text-center py-5">No reservations.</div></section>{% endif %}
+</main>
+{% endblock %}

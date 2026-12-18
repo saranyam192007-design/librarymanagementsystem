@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Activity Logs - LIBRIX{% endblock %}
+{% block content %}
+<main class="container-fluid px-3 px-lg-4 py-4">
+  <h1 class="h3 mb-4">Administrative activity logs</h1>
+  <form class="card shadow-sm mb-4" method="get"><div class="card-body row g-2"><div class="col-md-10"><input class="form-control" name="action" value="{{ action }}" placeholder="Filter action"></div><div class="col-md-2"><button class="btn btn-librix-primary w-100">Filter</button></div></div></form>
+  {% if logs %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Entity</th><th>Details</th><th>IP</th></tr></thead><tbody>{% for log in logs %}<tr><td>{{ log.created_at.strftime('%d %b %Y %H:%M') }}</td><td>{{ log.admin.name if log.admin else '-' }}</td><td>{{ log.action }}</td><td>{{ log.entity_type or '-' }} {{ log.entity_id or '' }}</td><td>{{ log.details or '-' }}</td><td>{{ log.ip_address or '-' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<section class="card shadow-sm"><div class="card-body text-secondary text-center py-5">No activity logs found.</div></section>{% endif %}
+</main>
+{% endblock %}

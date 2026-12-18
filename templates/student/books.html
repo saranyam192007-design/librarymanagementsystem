@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Discover Books — LIBRIX Aurora{% endblock %}
+{% block content %}
+<main class="container">
+  <header class="page-intro">
+    <p class="librix-eyebrow">The LIBRIX collection</p>
+    <h1>Find a world<br>worth getting lost in.</h1>
+    <p>Search by title, author, ISBN or subject. Your next chapter is closer than you think.</p>
+  </header>
+
+  <form class="card catalogue-search mb-4" method="get" role="search" aria-label="Search the book catalogue">
+    <div class="card-body row g-2 align-items-end">
+      <div class="col-lg-5"><label class="form-label" for="catalogue-query">Search the collection</label><input class="form-control" id="catalogue-query" name="q" value="{{ query_text }}" placeholder="Title, author, ISBN or keyword"></div>
+      <div class="col-sm-6 col-lg-3"><label class="form-label" for="catalogue-category">Subject</label><select class="form-select" id="catalogue-category" name="category"><option value="">All subjects</option>{% for category in categories %}<option value="{{ category.id }}" {% if selected_category == (category.id|string) %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+      <div class="col-sm-6 col-lg-2"><label class="form-label" for="catalogue-availability">Availability</label><select class="form-select" id="catalogue-availability" name="availability"><option value="all" {% if availability == 'all' %}selected{% endif %}>Any status</option><option value="available" {% if availability == 'available' %}selected{% endif %}>Available</option><option value="unavailable" {% if availability == 'unavailable' %}selected{% endif %}>On loan</option></select></div>
+      <div class="col-lg-2"><button class="btn btn-librix-primary w-100" type="submit">Find books <span aria-hidden="true">↗</span></button></div>
+    </div>
+  </form>
+
+  {% if books %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <p class="section-rule mb-0"><span>Selected from the shelves</span></p>
+      <span class="small text-secondary">{{ books|length }} result{{ '' if books|length == 1 else 's' }}</span>
+    </div>
+    <div class="row g-3 g-lg-4">
+      {% for book in books %}
+      <div class="col-6 col-md-4 col-xl-3">
+        <article class="card book-editorial h-100">
+          <a class="text-decoration-none" href="{{ url_for('student.book_detail', book_id=book.id) }}" aria-label="View {{ book.title }}">
+            {% if book.cover_image %}
+              <img class="card-img-top book-cover-image" src="{{ url_for('static', filename='uploads/' ~ book.cover_image) }}" alt="Cover of {{ book.title }}" loading="lazy">
+            {% else %}
+              <div class="book-cover"><span class="book-cover-kicker">{{ book.category.name }}</span><span class="book-cover-title">{{ book.title }}</span></div>
+            {% endif %}
+          </a>
+          <div class="card-body d-flex flex-column">
+            <span class="book-category">{{ book.category.name }}</span>
+            <h2 class="h5 mt-2 mb-1"><a class="book-title-link" href="{{ url_for('student.book_detail', book_id=book.id) }}">{{ book.title }}</a></h2>
+            <p class="small text-secondary mb-3">{% for author in book.authors %}{{ author.name }}{% if not loop.last %}, {% endif %}{% else %}Author not listed{% endfor %}</p>
+            <div class="book-card-footer mt-auto">
+              <span class="small {{ 'availability-open' if book.available_copies > 0 else 'availability-wait' }}"><span aria-hidden="true">●</span> {{ book.available_copies }} of {{ book.total_copies }} available</span>
+              <a class="book-arrow" href="{{ url_for('student.book_detail', book_id=book.id) }}" aria-label="View details for {{ book.title }}">↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="empty-state"><span class="empty-state-mark" aria-hidden="true">⌕</span><h2 class="h3">No titles on this shelf.</h2><p class="text-secondary mb-3">Try another search or broaden your filters.</p><a class="btn btn-outline-primary" href="{{ url_for('student.books') }}">Clear filters</a></section>
+  {% endif %}
+</main>
+{% endblock %}

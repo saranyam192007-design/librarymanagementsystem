@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}For You - LIBRIX{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <header class="mb-4"><p class="librix-eyebrow mb-1">Personal recommendations</p><h1 class="h3">Books selected for you</h1>{% if interests %}<p class="text-secondary">Based on interests: {{ interests }}</p>{% endif %}</header>
+  {% if recommendations %}<div class="row g-3 g-lg-4">{% for score, book, borrow_count in recommendations %}<div class="col-6 col-md-4 col-xl-3"><article class="card book-editorial h-100">{% if book.cover_image %}<img class="card-img-top book-cover-image" src="{{ url_for('static', filename='uploads/' ~ book.cover_image) }}" alt="Cover of {{ book.title }}" loading="lazy">{% else %}<div class="book-cover"><span class="book-cover-kicker">{{ book.category.name }}</span><span class="book-cover-title">{{ book.title }}</span></div>{% endif %}<div class="card-body d-flex flex-column"><span class="book-category">{{ book.category.name }}</span><h2 class="h5 mt-2 mb-1">{{ book.title }}</h2><p class="small text-secondary">{{ borrow_count }} borrow{{ '' if borrow_count == 1 else 's' }}</p><p class="mt-auto mb-2"><strong>{{ book.available_copies }}</strong> copies available</p><a class="btn btn-outline-primary btn-sm" href="{{ url_for('student.book_detail', book_id=book.id) }}">View details</a></div></article></div>{% endfor %}</div>
+  {% else %}<section class="card shadow-sm"><div class="card-body text-center py-5"><h2 class="h5">Keep exploring</h2><p class="text-secondary mb-0">Recommendations improve as you browse categories and track completed books.</p></div></section>{% endif %}
+</main>
+{% endblock %}

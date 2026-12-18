@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Your Library — LIBRIX Aurora{% endblock %}
+{% block content %}
+<main class="container">
+  <section class="student-welcome p-4 p-md-5 mb-4">
+    <div class="welcome-content">
+      <p class="librix-eyebrow">Your reading room</p>
+      <h1>Good to see you,<br>{{ student.name }}.</h1>
+      <p>Your library is ready when you are. Pick up where you left off, or wander somewhere new.</p>
+      <a class="btn btn-light" href="{{ url_for('student.books') }}">Explore the catalogue <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }}" role="status">{{ message }}</div>
+  {% endfor %}
+
+  <section aria-label="Your library at a glance" class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><article class="card stat-card h-100"><div class="card-body"><h2 class="h6 text-secondary">On loan</h2><p class="display-6 mb-0">{{ active_borrowed|length }}</p></div></article></div>
+    <div class="col-6 col-xl-3"><article class="card stat-card h-100"><div class="card-body"><h2 class="h6 text-secondary">Past due</h2><p class="display-6 mb-0 {{ 'text-danger' if overdue else '' }}">{{ overdue|length }}</p></div></article></div>
+    <div class="col-6 col-xl-3"><article class="card stat-card h-100"><div class="card-body"><h2 class="h6 text-secondary">In your queue</h2><p class="display-6 mb-0">{{ reservations|selectattr('status', 'equalto', 'pending')|list|length }}</p></div></article></div>
+    <div class="col-6 col-xl-3"><article class="card stat-card h-100"><div class="card-body"><h2 class="h6 text-secondary">Unpaid fines</h2><p class="display-6 mb-0">{{ fines|selectattr('status', 'ne', 'paid')|list|length }}</p></div></article></div>
+  </section>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+            <div><p class="librix-eyebrow mb-1">On your nightstand</p><h2 class="h4 mb-0">Currently reading</h2></div>
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('student.borrowings') }}">All loans</a>
+          </div>
+          {% if active_borrowed %}
+            <div class="list-group list-group-flush">
+              {% for item in active_borrowed %}
+                <a class="list-group-item list-group-item-action px-0 py-3 d-flex align-items-center justify-content-between gap-3" href="{{ url_for('student.book_detail', book_id=item.book.id) }}">
+                  <span><strong>{{ item.book.title }}</strong><br><small class="text-secondary">{% for author in item.book.authors %}{{ author.name }}{% if not loop.last %}, {% endif %}{% else %}Your borrowed book{% endfor %}</small></span>
+                  <span class="text-end small {{ 'text-danger' if item.status == 'overdue' else 'text-secondary' }}"><span class="d-block fw-semibold">{{ 'Overdue' if item.status == 'overdue' else 'Due' }}</span>{{ item.due_at.strftime('%d %b') if item.due_at else '—' }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state"><span class="empty-state-mark" aria-hidden="true">L</span><h3 class="h4">A new story awaits.</h3><p class="text-secondary mb-3">Your next favourite book is somewhere in the catalogue.</p><a class="btn btn-librix-primary" href="{{ url_for('student.books') }}">Browse books</a></div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-5">
+      <section class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+            <div><p class="librix-eyebrow mb-1">Little by little</p><h2 class="h4 mb-0">Reading progress</h2></div>
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('student.reading') }}">Open tracker</a>
+          </div>
+          {% if progress %}
+            {% for item in progress %}
+              <div class="reading-item mb-4">
+                <div class="d-flex justify-content-between gap-3 mb-2"><span class="fw-semibold">{{ item.book.title }}</span><span class="small text-secondary">{{ item.percent_complete }}%</span></div>
+                <div class="progress" role="progressbar" aria-label="Progress on {{ item.book.title }}" aria-valuenow="{{ item.percent_complete }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar librix-progress" style="width: {{ item.percent_complete }}%"></div></div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty-state"><span class="empty-state-mark" aria-hidden="true">✦</span><h3 class="h4">Make time for a page.</h3><p class="text-secondary mb-0">Track a book and watch your reading journey take shape.</p></div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-6">
+      <section class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-center gap-3 mb-3"><div><p class="librix-eyebrow mb-1">Just for you</p><h2 class="h4 mb-0">Your updates</h2></div><a class="btn btn-sm btn-outline-primary" href="{{ url_for('student.notifications') }}">All updates</a></div>
+        {% if notifications %}<div class="list-group list-group-flush">{% for item in notifications[:4] %}<div class="list-group-item px-0"><strong>{{ item.title }}</strong><p class="small text-secondary mb-0 mt-1">{{ item.message }}</p></div>{% endfor %}</div>{% else %}<p class="text-secondary mb-0">Nothing new right now. We’ll let you know when something needs your attention.</p>{% endif %}
+      </div></section>
+    </div>
+    <div class="col-lg-6">
+      <section class="card h-100"><div class="card-body">
+        <p class="librix-eyebrow mb-1">From the library</p><h2 class="h4 mb-3">Notices &amp; announcements</h2>
+        {% if announcements %}<div class="list-group list-group-flush">{% for item in announcements[:4] %}<div class="list-group-item px-0"><strong>{{ item.title }}</strong><p class="small text-secondary mb-0 mt-1">{{ item.content }}</p></div>{% endfor %}</div>{% else %}<p class="text-secondary mb-0">No current announcements. Enjoy the quiet.</p>{% endif %}
+      </div></section>
+    </div>
+  </div>
+</main>
+{% endblock %}

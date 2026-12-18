@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}My Fines - LIBRIX{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <h1 class="h3 mb-4">My fines</h1>
+  <div class="row g-3 mb-4"><div class="col-md-6"><section class="card shadow-sm stat-card"><div class="card-body"><h2 class="h6">Unpaid</h2><p class="display-6">{{ unpaid|length }}</p></div></section></div><div class="col-md-6"><section class="card shadow-sm stat-card"><div class="card-body"><h2 class="h6">Paid</h2><p class="display-6">{{ paid|length }}</p></div></section></div></div>
+  {% if fines %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Book</th><th>Amount</th><th>Paid</th><th>Status</th><th>Paid date</th></tr></thead><tbody>{% for fine in fines %}<tr><td>{{ fine.borrow_transaction.book.title }}</td><td>{{ "%.2f"|format(fine.amount) }}</td><td>{{ "%.2f"|format(fine.amount_paid) }}</td><td><span class="badge {{ 'text-bg-success' if fine.status == 'paid' else 'text-bg-danger' }}">{{ fine.status|title }}</span></td><td>{{ fine.paid_at.strftime('%d %b %Y') if fine.paid_at else '-' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<section class="card shadow-sm"><div class="card-body text-center py-5"><p class="text-secondary mb-0">No fines are associated with your account.</p></div></section>{% endif %}
+</main>
+{% endblock %}

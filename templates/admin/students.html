@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Student Accounts - LIBRIX{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <h1 class="h3 mb-4">Student accounts</h1>
+  {% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+  <form class="row g-2 mb-4" method="get"><div class="col-md-10"><input class="form-control" name="search" value="{{ search }}" placeholder="Search name, email or student number"></div><div class="col-md-2"><button class="btn btn-librix-primary w-100" type="submit">Search</button></div></form>
+  <section class="card shadow-sm mb-4"><div class="card-body">
+    <h2 class="h5">Create student account</h2>
+    <form class="row g-2" method="post" action="{{ url_for('admin.create_student') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-2"><input class="form-control" name="student_number" placeholder="Student number" required></div>
+      <div class="col-md-3"><input class="form-control" name="name" placeholder="Name" required></div>
+      <div class="col-md-3"><input class="form-control" name="email" type="email" placeholder="Email" required></div>
+      <div class="col-md-2"><input class="form-control" name="password" type="password" minlength="10" placeholder="Temporary password" required></div>
+      <div class="col-md-2"><input class="form-control" name="borrowing_limit" type="number" min="0" value="5" placeholder="Limit"></div>
+      <div class="col-12"><button class="btn btn-librix-primary" type="submit">Create account</button></div>
+    </form>
+  </div></section>
+  <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Number</th><th>Name</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for student in students %}
+    <tr><td>{{ student.student_number }}</td><td>{{ student.name }}</td><td>{{ student.email }}</td><td>{{ 'Active' if student.is_active else 'Inactive' }}</td><td class="d-flex gap-2">
+      <form method="post" action="{{ url_for('admin.activate_student', student_id=student.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-success" type="submit">Activate</button></form>
+      <form method="post" action="{{ url_for('admin.deactivate_student', student_id=student.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button></form>
+      <form method="post" action="{{ url_for('admin.reset_student_password', student_id=student.id) }}" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input class="form-control form-control-sm" name="new_password" type="password" minlength="10" placeholder="New password" required><button class="btn btn-sm btn-outline-secondary" type="submit">Reset</button></form>
+      <details><summary class="btn btn-sm btn-outline-primary">Edit</summary><form class="border rounded p-3 mt-2" method="post" action="{{ url_for('admin.edit_student', student_id=student.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="row g-2"><div class="col-md-3"><input class="form-control" name="student_number" value="{{ student.student_number }}" required></div><div class="col-md-3"><input class="form-control" name="name" value="{{ student.name }}" required></div><div class="col-md-3"><input class="form-control" name="email" type="email" value="{{ student.email }}" required></div><div class="col-md-2"><input class="form-control" name="phone" value="{{ student.phone or '' }}" placeholder="Phone"></div><div class="col-md-1"><input class="form-control" name="borrowing_limit" type="number" min="0" value="{{ student.borrowing_limit }}"></div><div class="col-12"><button class="btn btn-librix-primary">Save</button></div></div></form></details>
+    </td></tr>
+  {% else %}<tr><td colspan="5" class="text-secondary">No students found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</main>
+{% endblock %}

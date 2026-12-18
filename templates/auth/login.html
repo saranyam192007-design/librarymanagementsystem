@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ role }} Login - LIBRIX{% endblock %}
+
+{% block content %}
+<main class="auth-shell d-flex min-vh-100 align-items-center justify-content-center">
+  <section class="card auth-card border-0 shadow-sm">
+    <div class="card-body p-4 p-md-5">
+      <a class="auth-brand text-decoration-none" href="{{ url_for('index') }}" aria-label="LIBRIX Aurora home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-wordmark"><strong>LIBRIX</strong><span class="brand-caption">Beyond books. Beyond boundaries.</span></span>
+      </a>
+      <p class="librix-eyebrow mb-2">{{ 'Your reading room' if role == 'Student' else 'Library workspace' }}</p>
+      <h1>{{ role }} sign in</h1>
+      <p class="text-secondary mb-4">A considered space for your next chapter.</p>
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ category }} py-2">{{ message }}</div>
+      {% endfor %}
+      <form method="post" action="{{ action }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label" for="email">Email address</label>
+          <input class="form-control" id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-librix-primary w-100" type="submit">Continue to LIBRIX <span aria-hidden="true">↗</span></button>
+      </form>
+      {% if role == 'Student' %}
+      <p class="small text-secondary mt-4 mb-0">Need an account? Please contact your library administrator.</p>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% endblock %}

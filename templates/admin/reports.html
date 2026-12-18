@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Reports - LIBRIX{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <h1 class="h3 mb-4">Reports and CSV exports</h1>
+  <div class="row g-3 mb-4"><div class="col-sm-6 col-lg-3"><section class="card shadow-sm stat-card"><div class="card-body"><h2 class="h6">Students</h2><p class="h3">{{ student_count }}</p></div></section></div><div class="col-sm-6 col-lg-3"><section class="card shadow-sm stat-card"><div class="card-body"><h2 class="h6">Transactions</h2><p class="h3">{{ transaction_count }}</p></div></section></div><div class="col-sm-6 col-lg-3"><section class="card shadow-sm stat-card"><div class="card-body"><h2 class="h6">Fines</h2><p class="h3">{{ fine_count }}</p></div></section></div><div class="col-sm-6 col-lg-3"><section class="card shadow-sm stat-card"><div class="card-body"><h2 class="h6">Reservations</h2><p class="h3">{{ reservation_count }}</p></div></section></div></div>
+  <section class="card shadow-sm"><div class="card-body"><h2 class="h5">Download CSV reports</h2><div class="list-group list-group-flush">
+    <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ url_for('admin.export_report', report_name='borrowing') }}"><span>Borrowing report</span><strong>CSV</strong></a>
+    <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ url_for('admin.export_report', report_name='inventory') }}"><span>Inventory report</span><strong>CSV</strong></a>
+    <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ url_for('admin.export_report', report_name='students') }}"><span>Student activity report</span><strong>CSV</strong></a>
+    <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ url_for('admin.export_report', report_name='fines') }}"><span>Fine report</span><strong>CSV</strong></a>
+    <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{{ url_for('admin.export_report', report_name='overdue') }}"><span>Overdue report</span><strong>CSV</strong></a>
+  </div></div></section>
+</main>
+{% endblock %}

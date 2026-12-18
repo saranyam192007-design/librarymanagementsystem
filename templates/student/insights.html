@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Reading Insights - LIBRIX{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <header class="mb-4"><p class="librix-eyebrow mb-1">Personal reading intelligence</p><h1 class="h3">Your reading insights</h1></header>
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-3"><section class="card shadow-sm stat-card h-100"><div class="card-body"><h2 class="h6">Completed books</h2><p class="display-6 mb-0">{{ completed_count }}</p></div></section></div>
+    <div class="col-sm-6 col-lg-3"><section class="card shadow-sm stat-card h-100"><div class="card-body"><h2 class="h6">Pages tracked</h2><p class="display-6 mb-0">{{ total_pages }}</p></div></section></div>
+    <div class="col-sm-6 col-lg-3"><section class="card shadow-sm stat-card h-100"><div class="card-body"><h2 class="h6">Active goals</h2><p class="display-6 mb-0">{{ active_goal_count }}</p></div></section></div>
+    <div class="col-sm-6 col-lg-3"><section class="card shadow-sm stat-card h-100"><div class="card-body"><h2 class="h6">Preferred category</h2><p class="h5 mb-0">{{ most_borrowed_category }}</p></div></section></div>
+  </div>
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      <section class="card h-100"><div class="card-body"><p class="librix-eyebrow mb-1">Your reading map</p><h2 class="h4">Borrowed categories</h2>{% if category_labels %}<div class="chart-frame"><canvas id="categoryInsightChart" role="img" aria-label="Books borrowed by category"></canvas></div>{% else %}<p class="text-secondary mb-0">Borrow a book to build your category insights.</p>{% endif %}</div></section>
+    </div>
+    <div class="col-lg-5">
+      <section class="card shadow-sm h-100"><div class="card-body"><h2 class="h5">Achievements</h2>{% if achievements %}<div class="d-flex flex-wrap gap-2">{% for badge in achievements %}<span class="badge text-bg-primary p-2">{{ badge.name }}</span>{% endfor %}</div>{% else %}<p class="text-secondary mb-0">Complete books to earn achievements.</p>{% endif %}</div></section>
+    </div>
+  </div>
+  <section class="card shadow-sm mt-4"><div class="card-body"><h2 class="h5">Goal progress</h2>{% if goal_progress %}{% for item in goal_progress %}<div class="border rounded p-3 mb-3"><div class="d-flex justify-content-between"><strong>{{ item.goal.title }}</strong><small>{{ item.completed_books }}/{{ item.goal.target_books }} books - {{ item.goal_pages }}/{{ item.goal.target_pages }} pages</small></div>{% if item.goal.target_books %}<div class="progress mt-2" role="progressbar" aria-label="Books completed for {{ item.goal.title }}" aria-valuenow="{{ item.book_percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar librix-progress" style="width:{{ item.book_percent }}%"></div></div>{% endif %}{% if item.goal.target_pages %}<div class="progress mt-2" role="progressbar" aria-label="Pages read for {{ item.goal.title }}" aria-valuenow="{{ item.page_percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar librix-progress-dark" style="width:{{ item.page_percent }}%"></div></div>{% endif %}</div>{% endfor %}{% else %}<p class="text-secondary mb-0">No active reading goals.</p>{% endif %}</div></section>
+</main>
+{% if category_labels %}
+<script>
+new Chart(document.getElementById('categoryInsightChart'), {
+  type: 'doughnut',
+  data: {labels: {{ category_labels|tojson }}, datasets:[{data:{{ category_counts|tojson }},backgroundColor:['#658b84','#19333b','#9abcb1','#cbded6','#b28c5f']}]},
+  options:{responsive:true, maintainAspectRatio:false, animation:false}
+});
+</script>
+{% endif %}
+{% endblock %}

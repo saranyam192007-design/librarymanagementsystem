@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My Borrowings - LIBRIX{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <h1 class="h3 mb-4">My borrowing history</h1>
+  <section class="card shadow-sm mb-4"><div class="card-body"><h2 class="h5">Currently borrowed</h2>
+    {% if active %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead><tbody>{% for row in active %}<tr><td><a href="{{ url_for('student.book_detail', book_id=row.book.id) }}">{{ row.book.title }}</a></td><td>{{ row.issued_at.strftime('%d %b %Y') }}</td><td>{{ row.due_at.strftime('%d %b %Y') }}</td><td><span class="badge {{ 'text-bg-danger' if row.status == 'overdue' else 'text-bg-primary' }}">{{ row.status|title }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="text-secondary mb-0">No active borrowing records.</p>{% endif %}
+  </div></section>
+  <section class="card shadow-sm"><div class="card-body"><h2 class="h5">Returned books</h2>
+    {% if history %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Book</th><th>Issued</th><th>Returned</th></tr></thead><tbody>{% for row in history %}<tr><td>{{ row.book.title }}</td><td>{{ row.issued_at.strftime('%d %b %Y') }}</td><td>{{ row.returned_at.strftime('%d %b %Y') if row.returned_at else '-' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="text-secondary mb-0">No returned books in your history.</p>{% endif %}
+  </div></section>
+</main>
+{% endblock %}

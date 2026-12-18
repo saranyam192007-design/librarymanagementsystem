@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - LIBRIX{% endblock %}
+{% block content %}
+<main class="container-fluid">
+  <header class="admin-welcome p-4 p-md-5 mb-4">
+    <div class="welcome-content">
+      <p class="librix-eyebrow">Library Intelligence Dashboard · LIBRIX</p>
+      <h1>The library,<br>in good order.</h1>
+      <p>Live collection, circulation and community signals—together in one considered view.</p>
+    </div>
+  </header>
+  {% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+  <div class="row g-3">
+    {% for label, value in [
+      ('Total books', stats.total_books),
+      ('Available copies', stats.available_copies),
+      ('Issued copies', stats.issued_copies),
+      ('Registered students', stats.student_count),
+      ('Overdue transactions', stats.overdue_count),
+      ('Pending reservations', stats.pending_reservations),
+      ('Total fines', stats.total_fines),
+      ('Collected fines', stats.collected_fines)
+    ] %}
+    <div class="col-sm-6 col-lg-3"><section class="card stat-card h-100"><div class="card-body"><h2 class="h6 text-secondary">{{ label }}</h2><p class="h3 mb-0">{{ value }}</p></div></section></div>
+    {% endfor %}
+  </div>
+  <div class="row g-3 g-xl-4 mt-1">
+    <div class="col-xl-8"><section class="card h-100"><div class="card-body"><p class="librix-eyebrow mb-1">Circulation</p><h2 class="h4">Borrowing over time</h2><div class="chart-frame"><canvas id="monthlyChart" aria-label="Monthly borrowing trends" role="img"></canvas></div></div></section></div>
+    <div class="col-xl-4"><section class="card h-100"><div class="card-body"><p class="librix-eyebrow mb-1">Collection</p><h2 class="h4">Availability at a glance</h2><div class="chart-frame chart-frame-compact"><canvas id="inventoryChart" aria-label="Available and issued book copies" role="img"></canvas></div></div></section></div>
+    <div class="col-xl-6"><section class="card h-100"><div class="card-body"><p class="librix-eyebrow mb-1">Reader favourites</p><h2 class="h4">Most borrowed titles</h2><div class="chart-frame"><canvas id="popularChart" aria-label="Most borrowed books" role="img"></canvas></div></div></section></div>
+    <div class="col-xl-6"><section class="card h-100"><div class="card-body"><p class="librix-eyebrow mb-1">What’s in demand</p><h2 class="h4">Popular categories</h2><div class="chart-frame"><canvas id="categoryChart" aria-label="Most popular categories" role="img"></canvas></div></div></section></div>
+    <div class="col-xl-6"><section class="card h-100"><div class="card-body"><p class="librix-eyebrow mb-1">Attention needed</p><h2 class="h4">Overdue trends</h2><div class="chart-frame"><canvas id="overdueChart" aria-label="Monthly overdue borrowing trends" role="img"></canvas></div></div></section></div>
+  </div>
+  <section class="card mt-4"><div class="card-body"><p class="librix-eyebrow mb-1">Audit trail</p><h2 class="h4">Recent activity</h2>{% if recent_logs %}<div class="table-responsive"><table class="table"><thead><tr><th>Time</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody>{% for log in recent_logs %}<tr><td>{{ log.created_at.strftime('%d %b %Y %H:%M') }}</td><td>{{ log.action }}</td><td>{{ log.entity_type or '-' }}</td><td>{{ log.details or '-' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="text-secondary mb-0">No activity recorded yet.</p>{% endif %}</div></section>
+  <details class="card mt-4"><summary class="card-body fw-semibold">Account security · Change admin password</summary><div class="card-body pt-0"><form class="row g-3" method="post" action="{{ url_for('admin.change_password') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="col-md-4"><label class="form-label" for="admin-current-password">Current password</label><input id="admin-current-password" class="form-control" name="current_password" type="password" autocomplete="current-password" required></div><div class="col-md-4"><label class="form-label" for="admin-new-password">New password</label><input id="admin-new-password" class="form-control" name="new_password" type="password" minlength="10" autocomplete="new-password" required></div><div class="col-md-4"><label class="form-label" for="admin-confirm-password">Confirm new password</label><input id="admin-confirm-password" class="form-control" name="confirm_password" type="password" minlength="10" autocomplete="new-password" required></div><div class="col-12"><button class="btn btn-librix-primary" type="submit">Change password</button></div></form></div></details>
+</main>
+<script>
+const chartData = {{ chart_data|tojson }};
+const teal = '#658b84';
+const navy = '#19333b';
+const chartOptions = {responsive:true, maintainAspectRatio:false, animation:false};
+new Chart(document.getElementById('monthlyChart'), {type:'line', data:{labels:chartData.monthly_labels,datasets:[{label:'Borrows',data:chartData.monthly_counts,borderColor:teal,backgroundColor:'rgba(101,139,132,.15)',fill:true,tension:.3}]}, options:chartOptions});
+new Chart(document.getElementById('inventoryChart'), {type:'doughnut', data:{labels:chartData.inventory_labels,datasets:[{data:chartData.inventory_counts,backgroundColor:[teal,'#dedfd6']}]}, options:chartOptions});
+new Chart(document.getElementById('popularChart'), {type:'bar', data:{labels:chartData.popular_labels,datasets:[{label:'Times borrowed',data:chartData.popular_counts,backgroundColor:navy}]}, options:{...chartOptions,indexAxis:'y'}});
+new Chart(document.getElementById('categoryChart'), {type:'bar', data:{labels:chartData.category_labels,datasets:[{label:'Borrows',data:chartData.category_counts,backgroundColor:teal}]}, options:chartOptions});
+new Chart(document.getElementById('overdueChart'), {type:'line', data:{labels:chartData.overdue_labels,datasets:[{label:'Overdue due dates',data:chartData.overdue_counts,borderColor:'#a6534b',backgroundColor:'rgba(166,83,75,.12)',fill:true,tension:.3}]}, options:chartOptions});
+</script>
+{% endblock %}

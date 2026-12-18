@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Reading Tracker - LIBRIX{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <h1 class="h3 mb-4">Reading tracker</h1>
+  {% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="card shadow-sm mb-4"><div class="card-body"><h2 class="h5">Create reading goal</h2><form method="post" action="{{ url_for('student.create_reading_goal') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="row g-2"><div class="col-md-12"><input class="form-control" name="title" placeholder="Goal title" maxlength="180" required></div><div class="col-md-4"><input class="form-control" name="target_books" type="number" min="0" value="5" placeholder="Target books"></div><div class="col-md-4"><input class="form-control" name="target_pages" type="number" min="0" value="1000" placeholder="Target pages"></div><div class="col-md-4"><input class="form-control" name="end_at" type="date" required></div><div class="col-12"><button class="btn btn-librix-primary" type="submit">Create goal</button></div></div></form></div></section>
+      <section class="card shadow-sm"><div class="card-body"><h2 class="h5">Active and past goals</h2>{% if goals %}<div class="list-group list-group-flush">{% for goal in goals %}<div class="list-group-item"><strong>{{ goal.title }}</strong><br><small>{{ goal.target_books }} books, {{ goal.target_pages }} pages - ends {{ goal.end_at.strftime('%d %b %Y') }} - {{ goal.status|title }}</small></div>{% endfor %}</div>{% else %}<p class="text-secondary mb-0">No reading goals yet.</p>{% endif %}</div></section>
+    </div>
+    <div class="col-lg-5">
+      <section class="card shadow-sm mb-4"><div class="card-body"><h2 class="h5">Update progress</h2><form method="post" action="{{ url_for('student.update_reading_progress') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="mb-3"><label class="form-label">Book</label><select class="form-select" name="book_id" required><option value="">Choose a book</option>{% for book in books %}<option value="{{ book.id }}">{{ book.title }}</option>{% endfor %}</select></div><div class="mb-3"><label class="form-label">Pages read</label><input class="form-control" name="pages_read" type="number" min="0" value="0" required></div><div class="mb-3"><label class="form-label">Percentage complete</label><input class="form-control" name="percent_complete" type="number" min="0" max="100" value="0" required></div><button class="btn btn-librix-primary" type="submit">Save progress</button></form></div></section>
+      <section class="card shadow-sm"><div class="card-body"><h2 class="h5">Milestones</h2><p><strong>{{ completed_count }}</strong> completed books</p>{% if achievements %}<div class="d-flex flex-wrap gap-2">{% for badge in achievements %}<span class="badge text-bg-primary p-2">{{ badge.name }}</span>{% endfor %}</div>{% else %}<p class="text-secondary mb-0">Complete a book to earn your first badge.</p>{% endif %}</div></section>
+    </div>
+  </div>
+  <section class="card shadow-sm mt-4"><div class="card-body"><h2 class="h5">Book progress</h2>{% if progress %}<div class="row g-3">{% for item in progress %}<div class="col-md-6"><div class="border rounded p-3"><strong>{{ item.book.title }}</strong><div class="progress mt-2"><div class="progress-bar librix-progress" style="width: {{ item.percent_complete }}%"></div></div><small>{{ item.pages_read }} pages - {{ item.percent_complete }}% - {{ item.status|title }}</small></div></div>{% endfor %}</div>{% else %}<p class="text-secondary mb-0">No reading progress recorded.</p>{% endif %}</div></section>
+</main>
+{% endblock %}

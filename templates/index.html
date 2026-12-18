@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}LIBRIX Aurora — Beyond Books{% endblock %}
+
+{% block content %}
+<main class="librix-home">
+  <div class="container">
+    <header class="home-topline">
+      <a class="navbar-brand text-decoration-none" href="{{ url_for('index') }}" aria-label="LIBRIX Aurora home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-wordmark"><strong>LIBRIX</strong><span class="brand-caption">Beyond books. Beyond boundaries.</span></span>
+      </a>
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('auth.admin_login') }}">Library staff</a>
+    </header>
+
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-hero-copy">
+        <p class="librix-eyebrow">A library, in a new light</p>
+        <h1 id="home-title">Stories<br>open <em>worlds.</em></h1>
+        <p>Find your next idea, keep your reading close, and make room for a little wonder. Welcome to a more thoughtful kind of library.</p>
+        <div class="home-actions">
+          <a class="btn btn-librix-primary btn-lg" href="{{ url_for('auth.student_login') }}">Enter the library <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.admin_login') }}">Staff sign in</a>
+        </div>
+      </div>
+      <div class="home-art" aria-hidden="true">
+        <div class="aurora-orbit"></div>
+        <div class="aurora-book">
+          <span class="aurora-book-kicker">LIBRIX · AURORA</span>
+          <span class="aurora-book-title">Beyond<br>the page</span>
+          <span class="aurora-book-footer">A place for curious minds</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="home-footnote">
+      <span>A quieter place to discover</span>
+      <span>Curated for your next chapter</span>
+    </footer>
+  </div>
+</main>
+{% endblock %}
